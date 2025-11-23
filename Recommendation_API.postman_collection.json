@@ -1,0 +1,284 @@
+{
+  "info": {
+    "name": "AI Recommendation Engine API",
+    "description": "Complete API collection for testing the AI-Powered Spatial & Social Recommendation Engine",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000",
+      "type": "string"
+    },
+    {
+      "key": "api_version",
+      "value": "v1",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/health",
+          "host": ["{{base_url}}"],
+          "path": ["health"]
+        },
+        "description": "Check if the API server is running and healthy"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"API is healthy\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.status).to.eql(\"healthy\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Get Venue Recommendations",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"user_id\": 1,\n  \"latitude\": 40.7128,\n  \"longitude\": -74.0060,\n  \"radius_km\": 5.0,\n  \"max_results\": 10,\n  \"include_friends_activity\": true\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/{{api_version}}/recommendations/venues",
+          "host": ["{{base_url}}"],
+          "path": ["api", "{{api_version}}", "recommendations", "venues"]
+        },
+        "description": "Get personalized venue recommendations based on user location and preferences"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response has recommendations\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property(\"recommendations\");",
+              "    pm.expect(jsonData.recommendations).to.be.an(\"array\");",
+              "});",
+              "",
+              "pm.test(\"Recommendations have required fields\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    if (jsonData.recommendations.length > 0) {",
+              "        var rec = jsonData.recommendations[0];",
+              "        pm.expect(rec).to.have.property(\"location_id\");",
+              "        pm.expect(rec).to.have.property(\"score\");",
+              "        pm.expect(rec).to.have.property(\"coordinates\");",
+              "    }",
+              "});",
+              "",
+              "// Save first venue ID for companion matching",
+              "if (pm.response.json().recommendations.length > 0) {",
+              "    pm.environment.set(\"venue_id\", pm.response.json().recommendations[0].location_id);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Get Companion Recommendations",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"user_id\": 1,\n  \"venue_id\": 3612,\n  \"max_results\": 5,\n  \"min_compatibility_score\": 0.5\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/{{api_version}}/recommendations/companions",
+          "host": ["{{base_url}}"],
+          "path": ["api", "{{api_version}}", "recommendations", "companions"]
+        },
+        "description": "Find compatible companions for a venue visit based on social network analysis"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response has companions array\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property(\"companions\");",
+              "    pm.expect(jsonData.companions).to.be.an(\"array\");",
+              "});",
+              "",
+              "pm.test(\"Companions have compatibility scores\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    if (jsonData.companions.length > 0) {",
+              "        var companion = jsonData.companions[0];",
+              "        pm.expect(companion).to.have.property(\"compatibility_score\");",
+              "        pm.expect(companion.compatibility_score).to.be.at.least(0);",
+              "        pm.expect(companion.compatibility_score).to.be.at.most(1);",
+              "    }",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Create Booking (AI Agents)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"user_ids\": [1, 2, 3, 4],\n  \"venue_id\": 3612,\n  \"date\": \"2025-12-25\",\n  \"time\": \"19:00\",\n  \"party_size\": 4,\n  \"special_requests\": \"Window seat preferred, celebrating holiday\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/{{api_version}}/agents/book",
+          "host": ["{{base_url}}"],
+          "path": ["api", "{{api_version}}", "agents", "book"]
+        },
+        "description": "Create a booking using AI agents (Reservation, Negotiation, Payment with Stripe, Notifications). Supports group bookings with multiple users."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Booking has confirmation\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property(\"booking_id\");",
+              "    pm.expect(jsonData).to.have.property(\"status\");",
+              "});",
+              "",
+              "// Save booking ID for future reference",
+              "if (pm.response.json().booking_id) {",
+              "    pm.environment.set(\"booking_id\", pm.response.json().booking_id);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Get User Profile",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/{{api_version}}/users/1/profile",
+          "host": ["{{base_url}}"],
+          "path": ["api", "{{api_version}}", "users", "1", "profile"]
+        },
+        "description": "Retrieve user profile with check-in history and behavioral signals"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Profile has user data\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property(\"profile\");",
+              "    pm.expect(jsonData.profile).to.have.property(\"user_id\");",
+              "    pm.expect(jsonData.profile).to.have.property(\"total_checkins\");",
+              "});",
+              "",
+              "pm.test(\"Signals are present\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property(\"signals\");",
+              "    pm.expect(jsonData.signals).to.have.property(\"exploration_vs_exploitation\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Get System Statistics",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/{{api_version}}/stats",
+          "host": ["{{base_url}}"],
+          "path": ["api", "{{api_version}}", "stats"]
+        },
+        "description": "View overall system statistics including users, locations, and check-ins"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Stats have all fields\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property(\"total_checkins\");",
+              "    pm.expect(jsonData).to.have.property(\"unique_users\");",
+              "    pm.expect(jsonData).to.have.property(\"unique_locations\");",
+              "    pm.expect(jsonData.total_checkins).to.be.above(0);",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

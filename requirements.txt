@@ -1,0 +1,81 @@
+# Core Framework
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+pydantic==2.5.0
+pydantic-settings==2.1.0
+
+# Machine Learning
+scikit-learn==1.3.2
+numpy==1.26.2
+pandas==2.1.3
+scipy==1.11.4
+
+# Deep Learning (Optional) - Updated for Python 3.12 compatibility
+torch>=2.2.0
+transformers>=4.36.0
+
+# Recommendation Systems (Optional - not required for core functionality)
+# implicit==0.7.2  # Uncomment if needed
+# scikit-surprise  # Better maintained than surprise==0.1
+# lightfm - Has compatibility issues with Python 3.12
+
+# Graph Analysis
+networkx==3.2.1
+python-louvain==0.16
+
+# Geospatial
+geopy==2.4.1
+shapely==2.0.2
+folium==0.15.0
+
+# Vector Search
+faiss-cpu>=1.8.0
+
+# Data Processing
+datasets==2.15.0
+huggingface-hub==0.19.4
+pyarrow==14.0.1
+
+# AI Agents
+langchain==0.1.0
+langchain-openai==0.0.2
+langchain-anthropic==0.0.1
+openai==1.6.1
+anthropic==0.8.1
+
+# Database (for future production scaling)
+sqlalchemy==2.0.23
+psycopg2-binary==2.9.9
+pymongo==4.6.0
+
+# Caching & Async
+aiocache==0.12.2
+
+# API & Auth
+httpx==0.25.2
+python-jose[cryptography]==3.3.0
+passlib[bcrypt]==1.7.4
+
+# Monitoring & Logging
+prometheus-client==0.19.0
+python-json-logger==2.0.7
+
+# Utils
+python-dotenv==1.0.0
+pyyaml==6.0.1
+python-multipart==0.0.6
+tqdm==4.66.1
+joblib==1.3.2
+
+# Testing
+pytest==7.4.3
+pytest-asyncio==0.21.1
+pytest-cov==4.1.0
+httpx==0.25.2
+
+# Development
+black==23.12.0
+flake8==6.1.0
+mypy==1.7.1
+ipython==8.18.1
+jupyter==1.0.0
